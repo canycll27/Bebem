@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zeynep'ime Özel...</title>
+    <style>
+        /* Genel Ayarlar */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body, html {
+            height: 100%;
+            overflow: hidden;
+            background-color: #0d0d0d;
+        }
+
+        /* Efsane Arka Plan Resmi */
+        .bg-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* Buraya yüklediğin fotoğrafın adını yazmalısın (örn: biz.jpg) */
+            background: url('biz.jpg') no-repeat center center/cover;
+            z-index: 1;
+            transition: filter 1.5s ease;
+        }
+
+        /* Giriş Yapılmadan Önce Arka Plan Hafif Bulanık Olsun ki Sürpriz Bozulmasın */
+        .bg-blur {
+            filter: blur(8px) brightness(0.5);
+        }
+
+        /* Giriş Ekranı (Kimsenin aklına gelmeyecek gizemli tasarım) */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(13, 13, 13, 0.85);
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease, visibility 1s;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            max-width: 400px;
+            width: 90%;
+            transform: translateY(0);
+            transition: all 0.5s ease;
+        }
+
+        .login-card h2 {
+            color: #fff;
+            margin-bottom: 10px;
+            font-weight: 400;
+            letter-spacing: 2px;
+        }
+
+        .login-card p {
+            color: #b3b3b3;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+            transition: 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .login-card input:focus {
+            border-color: #ff4d6d;
+            box-shadow: 0 0 15px rgba(255, 77, 109, 0.4);
+        }
+
+        .login-card button {
+            background: linear-gradient(45deg, #ff4d6d, #ff758f);
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.3);
+        }
+
+        .login-card button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 77, 109, 0.5);
+        }
+
+        /* Hata Mesajı */
+        #error-msg {
+            color: #ff4d6d;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* Ana İçerik Alanı (Şifre doğruysa açılacak yer) */
+        .main-content {
+            position: relative;
+            z-index: 5;
+            height: 100%;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 1.5s ease 0.5s, visibility 1.5s;
+        }
+
+        /* Yazıların Net Görünmesi İçin Şık ve Şeffaf Kart */
+        .love-letter-container {
+            background: rgba(0, 0, 0, 0.45); /* Fotoğrafı karartmadan arkadaki yazıyı netleştirir */
+            backdrop-filter: blur(4px); /* Fotoğrafın o kısmını hafif yumuşatır, yazıyı öne çıkarır */
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 50px;
+            border-radius: 25px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto; /* Yazı çok uzun olursa kaydırılabilir olacak */
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            color: #ffffff;
+            text-align: center;
+        }
+
+        /* Özelleştirilmiş Kaydırma Çubuğu (Scrollbar) */
+        .love-letter-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .love-letter-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        .love-letter-container h1 {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        /* Uzun Yazıların Stili */
+        .letter-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            text-align: justify;
+            margin-bottom: 25px;
+            color: #f0f0f0;
+            text-shadow: 0 1px 5px rgba(0,0,0,0.5);
+            font-weight: 300;
+        }
+
+        .signature {
+            font-size: 1.3rem;
+            text-align: right;
+            margin-top: 40px;
+            font-style: italic;
+            color: #ff758f;
+            font-weight: 600;
+        }
+    </style>
+    <!-- Google Fonts ekledik ki yazılar çok asil dursun -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Arka Plan Resmi -->
+    <div class="bg-image bg-blur" id="backgroundImage"></div>
+
+    <!-- Giriş Paneli -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-card">
+            <h2>Giriş Anahtarı</h2>
+            <p>Dünyanın en güzel kadınının ismi nedir?</p>
+            <input type="password" id="passwordInput" placeholder="Cevabı buraya yaz...">
+            <button onclick="checkPassword()">Kilidi Aç</button>
+            <p id="error-msg">Hmm... Bu doğru cevap olamaz. Tekrar dene sevgilim. ❤️</p>
+        </div>
+    </div>
+
+    <!-- Şifre Doğruysa Açılacak Efsane Alan -->
+    <div class="main-content" id="mainContent">
+        <div class="love-letter-container">
+            <h1>Seni Çok Seviyorum Zeynep'im... ❤️</h1>
+            
+            <!-- İstediğin o çok uzun yazıyı buraya satır satır ekleyebilirsin -->
+            <div class="letter-text">
+                Buraya kalbinden geçen, Zeynep'in okuyunca mutluluktan havalara uçacağı o upuzun, efsane aşk mektubunu yazacaksın. Sitedeki özel tasarım sayesinde bu satırlar cam gibi net okunurken, arkada ikinizin bu harika fotoğrafı en net haliyle parlayacak.
+            </div>
+
+            <div class="letter-text">
+                İstediğin kadar uzun yazabilirsin, buraya ekleyeceğin her kelime onun kalbine dokunacak. İkinizin hikayesi, ona olan sevgin, gözlerinin içine baktığında hissettiklerin... Her şeyi dök buraya. Burası sadece ikinizin dünyası.
+            </div>
+
+            <div class="letter-text">
+                Bu site tamamen sana ve ona özel, dijital dünyada ikinizden başka kimsenin bilmediği gizli bir sığınak gibi. İlk adımı attığı an şifreyi çözmenin mutluluğunu, ardından bu ekranın yumuşacık açılışıyla bu muhteşem fotoğrafı görmenin şokunu yaşayacak!
+            </div>
+
+            <div class="signature">Sonsuza Dek Seninle...</div>
+        </div>
+    </div>
+
+    <script>
+        // Şifre Kontrol Fonksiyonu
+        function checkPassword() {
+            const userInput = document.getElementById('passwordInput').value;
+            const errorMsg = document.getElementById('error-msg');
+            const loginOverlay = document.getElementById('loginOverlay');
+            const mainContent = document.getElementById('mainContent');
+            const bgImage = document.getElementById('backgroundImage');
+
+            // Küçük veya büyük harf yazsa da kabul etmesi için küçük harfe çeviriyoruz
+            if (userInput.toLowerCase() === 'zeynep') {
+                // Giriş ekranını gizle
+                loginOverlay.style.opacity = '0';
+                loginOverlay.style.visibility = 'hidden';
+                
+                // Arka plandaki bulanıklığı kaldır (Fotoğraf netleşsin)
+                bgImage.classList.remove('bg-blur');
+                
+                // Ana içerik mektubu göster
+                mainContent.style.opacity = '1';
+                mainContent.style.visibility = 'visible';
+            } else {
+                // Şifre yanlışsa hata mesajını göster
+                errorMsg.style.display = 'block';
+                // Giriş kutusunu salla (küçük bir görsel efekt)
+                const card = document.querySelector('.login-card');
+                card.style.transform = 'translateX(10px)';
+                setTimeout(() => card.style.transform = 'translateX(-10px)', 100);
+                setTimeout(() => card.style.transform = 'translateX(0)', 200);
+            }
+        }
+
+        // Enter tuşuna basınca da giriş yapabilmesi için:
+        document.getElementById('passwordInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+    </script>
+</body>
+</html>
